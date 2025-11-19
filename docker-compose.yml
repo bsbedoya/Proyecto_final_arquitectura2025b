@@ -1,0 +1,71 @@
+services:
+  dev-db:
+    build: ./dev
+    container_name: dev-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: dev_db
+      MYSQL_USER: dev_user
+      MYSQL_PASSWORD: dev_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - dev-data:/var/lib/mysql
+
+  qa-db:
+    build: ./qa
+    container_name: qa-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: qa_db
+      MYSQL_USER: qa_user
+      MYSQL_PASSWORD: qa_pass
+    ports:
+      - "3308:3306"
+    volumes:
+      - qa-data:/var/lib/mysql
+
+  staging-db:
+    build: ./staging
+    container_name: staging-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: staging_db
+      MYSQL_USER: staging_user
+      MYSQL_PASSWORD: staging_pass
+    ports:
+      - "3309:3306"
+    volumes:
+      - staging-data:/var/lib/mysql
+
+  prod-db:
+    build: ./prod
+    container_name: prod-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: prod_db
+      MYSQL_USER: prod_user
+      MYSQL_PASSWORD: prod_pass
+    ports:
+      - "3310:3306"
+    volumes:
+      - prod-data:/var/lib/mysql
+
+  app-backend:
+    build: .
+    container_name: app-backend
+    depends_on:
+      - dev-db
+      - qa-db
+      - staging-db
+      - prod-db
+    environment:
+      SPRING_PROFILES_ACTIVE: dev   # Cambia a qa, staging o prod
+    ports:
+      - "8080:8080"
+
+volumes:
+  dev-data:
+  qa-data:
+  staging-data:
+  prod-data:
